@@ -182,7 +182,7 @@ const I18N = {
     shared_note: "This room is linked to \"{name}\" in the Room Climate configuration. Temperature sensor, window contacts and radiator valve are maintained there (Settings > Devices & services > Room Climate > Configure).",
     shared_unlinked: "Not linked to a room in the Room Climate configuration (the name has to match). Sensors are maintained here.",
     shared_from_dialog: "From the configuration",
-    shared_conflict: "Differs from the value stored here ({value}). The configuration applies.",
+    shared_conflict: "the heating had {value} before, the configuration applies",
     room_thermostat: "Radiator valve",
     room_extra_thermostats: "Additional radiator valves",
     add_extra_thermostat: "Add radiator valve",
@@ -470,7 +470,7 @@ const I18N = {
     shared_note: "Dieser Raum ist mit „{name}“ aus der Room-Climate-Konfiguration verknüpft. Temperatursensor, Fensterkontakt und Heizkörperventil werden dort gepflegt (Einstellungen > Geräte & Dienste > Room Climate > Konfigurieren).",
     shared_unlinked: "Nicht mit einem Raum der Room-Climate-Konfiguration verknüpft (der Name muss übereinstimmen). Die Sensoren werden hier gepflegt.",
     shared_from_dialog: "Aus der Konfiguration",
-    shared_conflict: "Weicht vom hier gespeicherten Wert ab ({value}). Es gilt die Konfiguration.",
+    shared_conflict: "die Heizung hatte vorher {value}, es gilt die Konfiguration",
     room_thermostat: "Heizkörperventil",
     room_extra_thermostats: "Weitere Heizkörperventile",
     add_extra_thermostat: "Heizkörperventil hinzufügen",
@@ -2020,11 +2020,21 @@ function applySharedInfo(wrapper, roomId) {
   const lines = [];
   if (info.linked) {
     lines.push(t("shared_note").replace("{name}", info.linked));
-    for (const key of ["thermostat", "sensor"]) {
+    // Zeigt den tatsächlich geltenden Wert, auch wenn die Auswahl ihn nicht kennt
+    const labels = {
+      thermostat: t("room_thermostat"),
+      sensor: t("room_sensor"),
+      window_sensors: t("room_window_sensor"),
+    };
+    for (const key of ["thermostat", "sensor", "window_sensors"]) {
       const f = fields[key];
-      if (f?.conflict) {
-        lines.push(`${f.dialog}: ${t("shared_conflict").replace("{value}", f.heating)}`);
+      if (f?.source !== "dialog") continue;
+      const value = Array.isArray(f.dialog) ? f.dialog.join(", ") : f.dialog;
+      let line = `${labels[key]}: ${value}`;
+      if (f.conflict) {
+        line += ` – ${t("shared_conflict").replace("{value}", f.heating)}`;
       }
+      lines.push(line);
     }
   } else {
     lines.push(t("shared_unlinked"));
