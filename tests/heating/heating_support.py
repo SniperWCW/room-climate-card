@@ -78,6 +78,13 @@ sys.modules["rc_under_test.heating"] = _heating
 controller_module = importlib.import_module("rc_under_test.heating.controller")
 const_module = importlib.import_module("rc_under_test.heating.const")
 
+# Der Controller legt für die Fensterstatistik einen Store an. Mit installiertem
+# Home Assistant wäre das der echte Store, der ein echtes ``hass`` verlangt.
+_window_stats = importlib.import_module("rc_under_test.heating.window_stats")
+_window_stats.Store = lambda *args, **kwargs: MagicMock(
+    async_load=MagicMock(), async_delay_save=MagicMock()
+)
+
 
 class FakeClock:
     """Steuerbare Uhr für dt_util.now()."""

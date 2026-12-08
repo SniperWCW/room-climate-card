@@ -60,6 +60,9 @@ async def test_heating_is_off_by_default(hass, web_stack, config_entry):
         if entity.domain in {"climate", "switch", "number", "select"}
     ]
 
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
 
 async def test_heating_enabled_creates_room_entities(hass, hass_storage, web_stack, config_entry):
     hass.config_entries.async_update_entry(config_entry, options={"heating_enabled": True})
@@ -117,6 +120,9 @@ async def test_takeover_keeps_entity_ids_and_config(hass, hass_storage, web_stac
     assert data["config"]["rooms"]["wohnzimmer"]["label"] == "Wohnzimmer"
     assert config_entry.options.get("heating_enabled") is True
 
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
 
 async def test_heating_stays_off_while_smartdome_is_installed(hass, hass_storage, web_stack, config_entry):
     _legacy_entry(hass)
@@ -127,3 +133,6 @@ async def test_heating_stays_off_while_smartdome_is_installed(hass, hass_storage
     assert get_heating_data(hass) is None
     assert hass.config_entries.async_get_entry("legacyentry") is not None
     assert STORE_KEY not in hass_storage
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
