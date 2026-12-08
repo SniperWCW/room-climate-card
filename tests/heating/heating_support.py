@@ -85,6 +85,10 @@ _window_stats.Store = lambda *args, **kwargs: MagicMock(
     async_load=MagicMock(), async_delay_save=MagicMock()
 )
 
+# Gleiches gilt für den Dispatcher: Das Test-``hass`` kennt keine Event-Loop.
+controller_module.async_dispatcher_send = MagicMock()
+_window_stats.async_dispatcher_send = MagicMock()
+
 
 class FakeClock:
     """Steuerbare Uhr für dt_util.now()."""
