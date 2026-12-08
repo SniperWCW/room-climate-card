@@ -77,6 +77,7 @@ _heating.__path__ = [str(ROOM_CLIMATE_DIR / "heating")]
 sys.modules["rc_under_test.heating"] = _heating
 controller_module = importlib.import_module("rc_under_test.heating.controller")
 const_module = importlib.import_module("rc_under_test.heating.const")
+sharing_module = importlib.import_module("rc_under_test.heating.sharing")
 
 # Der Controller legt für die Fensterstatistik einen Store an. Mit installiertem
 # Home Assistant wäre das der echte Store, der ein echtes ``hass`` verlangt.

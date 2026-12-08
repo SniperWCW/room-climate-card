@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 from .comfort import fill_comfort_metrics
 from .const import (
     CONF_CLIMATE,
+    CONF_ROOM_NAME,
     CONF_HOME_PRESENCE,
     CONF_NOTIFICATION_TAGS,
     CONF_QUIET_END,
@@ -367,7 +368,9 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._climate_entity_cache[room_id] = candidates
         return candidates
 
-    def _heating_control(self, climate_entity: str | None) -> dict[str, Any] | None:
+    def _heating_control(
+        self, climate_entity: str | None, room: dict[str, Any] | None = None
+    ) -> dict[str, Any] | None:
         """Heizungssteuerung des Raums, soweit sie dessen Thermostat regelt.
 
         Liefert die Entitäten der Steuerung, damit die Karte Zustand und Sollwert
@@ -378,11 +381,22 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         from .heating.const import DATA_CONTROLLER
         from .heating.state import get_heating_data
 
+        from .heating.sharing import fold_name
+
         data = get_heating_data(self.hass)
-        if data is None or not climate_entity:
+        if data is None:
             return None
         controller = data[DATA_CONTROLLER]
-        heating_room = controller.room_id_for_thermostat(climate_entity)
+        # Zuerst über die Verknüpfung der Räume, sonst über den Thermostat
+        heating_room = None
+        wanted = fold_name((room or {}).get(CONF_ROOM_NAME))
+        if wanted:
+            for room_id, info in (data.get("shared") or {}).items():
+                if info.get("linked") and fold_name(info["linked"]) == wanted:
+                    heating_room = room_id
+                    break
+        if heating_room is None and climate_entity:
+            heating_room = controller.room_id_for_thermostat(climate_entity)
         if heating_room is None:
             return None
 
@@ -541,7 +555,7 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         climate_entity = self._resolve_climate_entity(room)
         climate_state = self.hass.states.get(climate_entity) if climate_entity else None
         metrics["climate_entity"] = climate_entity
-        metrics["heating_control"] = self._heating_control(climate_entity)
+        metrics["heating_control"] = self._heating_control(climate_entity, room)
         metrics["heating_window_pause"] = (
             bool(metrics["heating_control"] and metrics["heating_control"]["state"] == "window_pause")
             or self._heating_window_pause(climate_entity)

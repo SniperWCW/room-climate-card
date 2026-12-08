@@ -11,8 +11,12 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
+from homeassistant.helpers import entity_registry as er
+
+from ..const import CONF_ROOMS as VENTILATION_ROOMS_KEY
 from ..const import DOMAIN
 from .config import normalize_config
+from .sharing import apply_shared
 from .const import (
     CONF_ROOMS,
     DATA_CONTROLLER,
@@ -61,6 +65,33 @@ def persist_config(hass: HomeAssistant, data: dict[str, Any], cfg: dict[str, Any
     data["store"].async_delay_save(lambda: store_payload(data), SAVE_DELAY_SECONDS)
 
 
+def effective_config(
+    hass: HomeAssistant, data: dict[str, Any], cfg: dict[str, Any]
+) -> dict[str, Any]:
+    """Konfiguration für die Regelung: eigene Werte plus Felder aus dem Dialog.
+
+    Sensor, Fensterkontakte und Thermostat verknüpfter Räume stammen aus dem
+    Konfigurationsdialog von Room Climate. Der Bericht über die Zuordnung landet
+    in ``data["shared"]`` und wird dem Panel mitgegeben.
+    """
+    entry = data.get("entry")
+    ventilation: list[Any] = []
+    if entry is not None:
+        merged = {**entry.data, **entry.options}
+        rooms = merged.get(VENTILATION_ROOMS_KEY)
+        ventilation = rooms if isinstance(rooms, list) else []
+
+    registry = er.async_get(hass)
+
+    def is_own_entity(entity_id: str) -> bool:
+        entry_ = registry.async_get(entity_id)
+        return entry_ is not None and entry_.platform == DOMAIN
+
+    effective, report = apply_shared(cfg, ventilation, is_own_entity)
+    data["shared"] = report
+    return effective
+
+
 def push_state(
     hass: HomeAssistant,
     cfg: dict[str, Any],
@@ -68,7 +99,13 @@ def push_state(
     room_status: dict[str, dict[str, Any]] | None = None,
 ) -> None:
     """Globalen UI-Zustand für das Panel aktualisieren."""
-    state_cfg = normalize_config(cfg)
+    data = get_heating_data(hass)
+    if data is not None:
+        # Das Panel zeigt die berechneten Werte samt Bericht über die Zuordnung
+        state_cfg = normalize_config(effective_config(hass, data, cfg))
+        state_cfg["shared"] = data.get("shared", {})
+    else:
+        state_cfg = normalize_config(cfg)
     if room_states is not None:
         state_cfg["room_states"] = room_states
     if room_status is not None:
@@ -106,13 +143,7 @@ def apply_room_config_update(
 
     controller = data.get(DATA_CONTROLLER)
     if controller is not None:
-        controller.update_config(cfg)
+        controller.update_config(effective_config(hass, data, cfg))
         controller._evaluate()  # sofort reagieren
 
-    state_cfg = dict(cfg)
-    state_cfg.setdefault(DATA_ENABLED, DEFAULT_ENABLED)
-    hass.states.async_set(
-        f"{DOMAIN}.config",
-        "active" if state_cfg.get(DATA_ENABLED, DEFAULT_ENABLED) else "disabled",
-        attributes=state_cfg,
-    )
+    push_state(hass, cfg)

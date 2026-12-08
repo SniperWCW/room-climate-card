@@ -179,6 +179,10 @@ const I18N = {
     room_delete: "Delete",
     room_label: "Label",
     room_area_id: "Area ID",
+    shared_note: "This room is linked to \"{name}\" in the Room Climate configuration. Temperature sensor, window contacts and radiator valve are maintained there (Settings > Devices & services > Room Climate > Configure).",
+    shared_unlinked: "Not linked to a room in the Room Climate configuration (the name has to match). Sensors are maintained here.",
+    shared_from_dialog: "From the configuration",
+    shared_conflict: "Differs from the value stored here ({value}). The configuration applies.",
     room_thermostat: "Radiator valve",
     room_extra_thermostats: "Additional radiator valves",
     add_extra_thermostat: "Add radiator valve",
@@ -463,6 +467,10 @@ const I18N = {
     room_delete: "Löschen",
     room_label: "Bezeichnung",
     room_area_id: "Area-ID",
+    shared_note: "Dieser Raum ist mit „{name}“ aus der Room-Climate-Konfiguration verknüpft. Temperatursensor, Fensterkontakt und Heizkörperventil werden dort gepflegt (Einstellungen > Geräte & Dienste > Room Climate > Konfigurieren).",
+    shared_unlinked: "Nicht mit einem Raum der Room-Climate-Konfiguration verknüpft (der Name muss übereinstimmen). Die Sensoren werden hier gepflegt.",
+    shared_from_dialog: "Aus der Konfiguration",
+    shared_conflict: "Weicht vom hier gespeicherten Wert ab ({value}). Es gilt die Konfiguration.",
     room_thermostat: "Heizkörperventil",
     room_extra_thermostats: "Weitere Heizkörperventile",
     add_extra_thermostat: "Heizkörperventil hinzufügen",
@@ -678,6 +686,7 @@ const state = {
   binarySensors: [],
   allStates: [],
   roomStatus: {},
+  shared: {},
 };
 
 const entityPickerState = new Map();
@@ -1850,6 +1859,7 @@ async function loadConfig() {
   );
   state.config = normalizeConfig(entity?.attributes || {});
   state.roomStatus = entity?.attributes?.room_status || {};
+  state.shared = entity?.attributes?.shared || {};
 }
 
 function updateMainControlTypeVisibility(type) {
@@ -1989,6 +1999,47 @@ function renderGlobalSettings() {
   createModePicker(cfg.heating_mode);
   renderCircuits();
   updateMainLiveStatus();
+}
+
+function lockSharedElement(el) {
+  if (!el) return;
+  el.style.pointerEvents = "none";
+  el.style.opacity = "0.6";
+  el.title = t("shared_from_dialog");
+}
+
+/* Gemeinsame Felder (Sensor, Fenster, Thermostat) stammen aus der Room-Climate-Konfiguration */
+function applySharedInfo(wrapper, roomId) {
+  const info = state.shared?.[roomId];
+  if (!info) return;
+  const fields = info.fields || {};
+  const note = document.createElement("div");
+  note.className = "field full shared-note";
+  note.style.cssText =
+    "font-size:12px; color:var(--muted); padding:8px 10px; border-radius:10px; background:rgba(127,127,127,.12);";
+  const lines = [];
+  if (info.linked) {
+    lines.push(t("shared_note").replace("{name}", info.linked));
+    for (const key of ["thermostat", "sensor"]) {
+      const f = fields[key];
+      if (f?.conflict) {
+        lines.push(`${f.dialog}: ${t("shared_conflict").replace("{value}", f.heating)}`);
+      }
+    }
+  } else {
+    lines.push(t("shared_unlinked"));
+  }
+  note.innerHTML = lines.map((l) => `<div>${escapeHtml(l)}</div>`).join("");
+  const anchor = wrapper.querySelector(".room-thermostat-picker")?.closest(".field");
+  if (anchor?.parentElement) anchor.parentElement.insertBefore(note, anchor);
+
+  if (!info.linked) return;
+  if (fields.thermostat?.source === "dialog") lockSharedElement(wrapper.querySelector(".room-thermostat-picker"));
+  if (fields.sensor?.source === "dialog") lockSharedElement(wrapper.querySelector(".room-sensor-picker"));
+  const dialogWindows = fields.window_sensors?.dialog || [];
+  for (const row of wrapper.querySelectorAll(".room-window-sensor-row")) {
+    if (dialogWindows.includes(getEntityPickerValue(row.dataset.wsPickerId))) lockSharedElement(row);
+  }
 }
 
 function appendWindowSensorRow(listEl, roomId, sensorId) {
@@ -2472,6 +2523,8 @@ function createRoomCard(roomId, room) {
   wrapper.querySelector(".room-add-thermostat-btn").addEventListener("click", () => {
     appendExtraThermostatRow(extraThermostatsList, roomId, "");
   });
+
+  applySharedInfo(wrapper, roomId);
 
   const switchActuatorsList = wrapper.querySelector(".room-switch-actuators-list");
   const initialSwitchActuators = Array.isArray(room.switch_actuators)

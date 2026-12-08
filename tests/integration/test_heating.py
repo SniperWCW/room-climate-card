@@ -92,6 +92,43 @@ async def test_heating_enabled_creates_room_entities(hass, hass_storage, web_sta
     assert hass.states.get(f"{DOMAIN}.config") is None
 
 
+async def test_shared_fields_come_from_the_configuration_dialog(hass, hass_storage, web_stack, config_entry):
+    hass.config_entries.async_update_entry(config_entry, options={"heating_enabled": True})
+    own = _heating_config()
+    own["rooms"]["wohnzimmer"].update(
+        {
+            "sensor": "sensor.alt",
+            "thermostat": "climate.alt",
+            "window_sensors": ["binary_sensor.nur_heizung"],
+        }
+    )
+    hass_storage[STORE_KEY] = {
+        "version": 1,
+        "key": STORE_KEY,
+        "data": {"uid_prefix": "fixedprefix", "config": own},
+    }
+
+    await _setup(hass, config_entry)
+
+    data = get_heating_data(hass)
+    room = data["controller"].config["rooms"]["wohnzimmer"]
+    assert room["sensor"] == "sensor.wohnzimmer_temperatur"
+    assert room["thermostat"] == "climate.wohnzimmer"
+    assert room["window_sensors"] == ["binary_sensor.wohnzimmer_fenster", "binary_sensor.nur_heizung"]
+    # Der Store behält die eigenen Werte der Heizung
+    stored = data["config"]["rooms"]["wohnzimmer"]
+    assert stored["sensor"] == "sensor.alt"
+    assert stored["thermostat"] == "climate.alt"
+    # Das Panel bekommt Zuordnung und berechnete Werte
+    attrs = hass.states.get(f"{DOMAIN}.config").attributes
+    assert attrs["shared"]["wohnzimmer"]["linked"] == "Wohnzimmer"
+    assert attrs["shared"]["wohnzimmer"]["fields"]["thermostat"]["conflict"] is True
+    assert attrs["rooms"]["wohnzimmer"]["sensor"] == "sensor.wohnzimmer_temperatur"
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+
 async def test_takeover_keeps_entity_ids_and_config(hass, hass_storage, web_stack, config_entry):
     legacy = _legacy_entry(hass)
     registry = er.async_get(hass)

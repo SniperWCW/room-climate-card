@@ -44,11 +44,13 @@ from .const import (
     SERVICE_UPDATE_CONFIG,
 )
 from .helpers import async_discover_rooms, deep_merge, normalize_window_sensors
+from .sharing import strip_shared
 from .state import (
     HEATING_KEY,
     STORE_KEY,
     STORE_VERSION,
     HeatingScope,
+    effective_config,
     get_heating_data,
     persist_config,
     push_state,
@@ -264,10 +266,10 @@ async def async_prepare_heating(
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN]["_heating_version"] = await _get_integration_version(hass)
 
-    controller = SmartHeatingController(hass, dict(data["config"]))
+    data["entry"] = entry
+    controller = SmartHeatingController(hass, effective_config(hass, data, data["config"]))
     controller._enabled = bool(data["config"].get(DATA_ENABLED, DEFAULT_ENABLED))
     data[DATA_CONTROLLER] = controller
-    data["entry"] = entry
     hass.data[DOMAIN][HEATING_KEY] = data
 
     async def _persist_learned(learned: dict[str, Any]) -> None:
@@ -428,11 +430,13 @@ def _async_register_ws(hass: HomeAssistant) -> None:
             connection.send_error(msg["id"], "not_found", "Heizungssteuerung ist nicht aktiv")
             return
 
-        new_cfg = normalize_config(dict(msg["config"]))
+        new_cfg = strip_shared(
+            normalize_config(dict(msg["config"])), data["config"], data.get("shared")
+        )
         persist_config(hass, data, new_cfg)
 
         controller = data[DATA_CONTROLLER]
-        controller.update_config(new_cfg)
+        controller.update_config(effective_config(hass, data, new_cfg))
         controller.set_enabled(bool(new_cfg.get(DATA_ENABLED, DEFAULT_ENABLED)))
 
         push_state(hass, new_cfg)
@@ -473,7 +477,7 @@ def _apply_config(hass: HomeAssistant, data: dict[str, Any], cfg: dict[str, Any]
     """Neue Konfiguration speichern, an die Regelung geben und das Panel informieren."""
     persist_config(hass, data, cfg)
     controller = data[DATA_CONTROLLER]
-    controller.update_config(cfg)
+    controller.update_config(effective_config(hass, data, cfg))
     if set_enabled:
         controller.set_enabled(bool(cfg.get(DATA_ENABLED, DEFAULT_ENABLED)))
     push_state(hass, cfg)
