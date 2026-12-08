@@ -18,7 +18,7 @@
           "quiet_hours_start": "Quiet hours from",
           "quiet_hours_end": "Quiet hours until",
           "notification_tags": "Companion app: replace and clear pushes",
-          "heating_enabled": "Heating control (Smartdome)"
+          "heating_enabled": "Heating control"
         },
         "data_description": {
           "outside_absolute_humidity": "Optional. Without a sensor, it is calculated from the weather entity's temperature and humidity.",
@@ -26,7 +26,7 @@
           "home_presence": "Optional. Person, group or presence sensor of the household. While nobody is home, ventilation and cover pushes are held back and sent when someone returns (if still relevant). Window and mould warnings are always sent.",
           "quiet_hours_start": "Optional. In quiet hours only the first mould warning is pushed; held-back messages are sent afterwards if still relevant.",
           "notification_tags": "Replaces older pushes of the same kind and removes them when the situation has resolved. Only enable for the Home Assistant Companion App (notify.mobile_app_*).",
-          "heating_enabled": "Controls radiator thermostats with day/night and weekly schedules, window pause and outdoor cut-off. Configured in the \"Smartdome Heat\" side panel. If Smartdome Heat Control is installed, its settings and entities are taken over once it has been removed."
+          "heating_enabled": "Controls radiator thermostats with day/night and weekly schedules, window pause and outdoor cut-off. Configured in the \"Room Climate Heating\" side panel."
         }
       }
     },
@@ -67,7 +67,7 @@
           "quiet_hours_start": "Quiet hours from",
           "quiet_hours_end": "Quiet hours until",
           "notification_tags": "Companion app: replace and clear pushes",
-          "heating_enabled": "Heating control (Smartdome)"
+          "heating_enabled": "Heating control"
         },
         "data_description": {
           "outside_absolute_humidity": "Optional. Without a sensor, it is calculated from the weather entity's temperature and humidity.",
@@ -75,7 +75,7 @@
           "home_presence": "Optional. Person, group or presence sensor of the household. While nobody is home, ventilation and cover pushes are held back and sent when someone returns (if still relevant). Window and mould warnings are always sent.",
           "quiet_hours_start": "Optional. In quiet hours only the first mould warning is pushed; held-back messages are sent afterwards if still relevant.",
           "notification_tags": "Replaces older pushes of the same kind and removes them when the situation has resolved. Only enable for the Home Assistant Companion App (notify.mobile_app_*).",
-          "heating_enabled": "Controls radiator thermostats with day/night and weekly schedules, window pause and outdoor cut-off. Configured in the \"Smartdome Heat\" side panel. If Smartdome Heat Control is installed, its settings and entities are taken over once it has been removed."
+          "heating_enabled": "Controls radiator thermostats with day/night and weekly schedules, window pause and outdoor cut-off. Configured in the \"Room Climate Heating\" side panel."
         }
       },
       "add_room_manual": {

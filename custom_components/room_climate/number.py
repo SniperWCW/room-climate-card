@@ -1,4 +1,4 @@
-"""Number-Entities für Smartdome Heat Control."""
+"""Number-Entities der Heizungssteuerung."""
 from __future__ import annotations
 
 import logging
@@ -118,7 +118,7 @@ class SmartHeatingVacationTemperatureNumber(NumberEntity):
         self._push_state(config)
 
         _LOGGER.info(
-            "Smartdome Heat Control Urlaubstemperatur auf %.1f °C gesetzt",
+            "Heizungssteuerung Urlaubstemperatur auf %.1f °C gesetzt",
             float(value),
         )
 

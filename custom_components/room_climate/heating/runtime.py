@@ -57,7 +57,7 @@ from .state import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PANEL_URL_PATH = "smartdome_control"
+PANEL_URL_PATH = "heating_control"
 STATIC_URL_PATH = "/room_climate_heating"
 UI_DIRECTORY = os.path.join(os.path.dirname(os.path.dirname(__file__)), "heating_ui")
 
@@ -396,7 +396,7 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
     frontend.async_register_built_in_panel(
         hass,
         component_name="iframe",
-        sidebar_title="Smartdome Heat",
+        sidebar_title="Room Climate Heizung",
         sidebar_icon="mdi:radiator",
         frontend_url_path=PANEL_URL_PATH,
         config={"url": f"{STATIC_URL_PATH}/index.html?v={version}"},

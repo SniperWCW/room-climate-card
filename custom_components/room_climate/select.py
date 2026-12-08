@@ -1,4 +1,4 @@
-"""Select entities for Smartdome Heat Control."""
+"""Select entities for Heizungssteuerung."""
 
 from __future__ import annotations
 
@@ -36,18 +36,18 @@ async def async_setup_entry(
     cfg = entry_data.get("config", {})
     rooms = cfg.get(CONF_ROOMS, {})
 
-    entities: list[SelectEntity] = [SmartdomeHeatingModeSelect(hass, scope)]
+    entities: list[SelectEntity] = [HeatingModeSelect(hass, scope)]
 
     for room_id, room in rooms.items():
         if not isinstance(room, dict):
             continue
         label = str(room.get(CONF_ROOM_LABEL, room_id))
-        entities.append(SmartdomeRoomHeatingModeSelect(hass, scope, room_id, label))
+        entities.append(HeatingRoomHeatingModeSelect(hass, scope, room_id, label))
 
     async_add_entities(entities)
 
 
-class SmartdomeHeatingModeSelect(SelectEntity):
+class HeatingModeSelect(SelectEntity):
     def __init__(self, hass: HomeAssistant, entry: HeatingScope) -> None:
         self.hass = hass
         self._entry = entry
@@ -80,7 +80,7 @@ class SmartdomeHeatingModeSelect(SelectEntity):
         self.async_write_ha_state()
 
 
-class SmartdomeRoomHeatingModeSelect(SelectEntity):
+class HeatingRoomHeatingModeSelect(SelectEntity):
     """Heizmodus-Auswahl pro Raum, inklusive Option 'off' zum Deaktivieren."""
 
     _attr_has_entity_name = True

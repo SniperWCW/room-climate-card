@@ -359,7 +359,7 @@ class SmartHeatingController:
         """Config aktualisieren."""
         rooms = config.get("rooms", {})
         _LOGGER.warning(
-            "[Smartdome Diagnose] UPDATE_CONFIG: Controller erhält neue Config. "
+            "[Heizung Diagnose] UPDATE_CONFIG: Controller erhält neue Config. "
             "Räume: %s | heating_mode: %s | enabled: %s",
             {rid: r.get("label", rid) for rid, r in rooms.items()},
             config.get("heating_mode"),
@@ -481,7 +481,7 @@ class SmartHeatingController:
         if self._persist_callback is not None:
             rooms = self.config.get("rooms", {})
             _LOGGER.warning(
-                "[Smartdome Diagnose] PERSIST_LEARNED_VALUES: Erstelle Persist-Task. "
+                "[Heizung Diagnose] PERSIST_LEARNED_VALUES: Erstelle Persist-Task. "
                 "Räume: %s | heating_mode: %s | enabled: %s",
                 {rid: r.get("label", rid) for rid, r in rooms.items()},
                 self.config.get("heating_mode"),
@@ -1152,7 +1152,7 @@ class SmartHeatingController:
         temp: float,
         min_interval: float = 0.0,
     ) -> None:
-        """Nur schreiben, wenn sich der gewünschte Smartdome-Zielwert geändert hat.
+        """Nur schreiben, wenn sich der gewünschte Heizungs-Zielwert geändert hat.
 
         Optional mit Mindestabstand für selbst regelnde Thermostate.
         """

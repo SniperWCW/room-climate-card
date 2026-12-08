@@ -86,7 +86,7 @@ For each configured room, the integration creates:
 
 Room Climate includes the multi-room heating controller of the Smartdome Heat Control fork: day/night and weekly schedules per room, window pause with gas-saving statistics, outdoor cut-off, away and vacation modes, optional main thermostat and heating circuits. It is **off by default**; switch it on under *Settings > Devices & services > Room Climate > Configure > Global settings > Heating control*.
 
-- Configuration (rooms, schedules, thermostats) lives in the **Smartdome Heat** side panel. The panel keeps its URL `/smartdome_control`.
+- Configuration (rooms, schedules, thermostats) lives in the **Room Climate Heizung** side panel (`/heating_control`).
 - Per room the integration creates a climate entity, a status sensor, window-pause sensors, and switches and a select for enabling, climate use, away mode and heating mode. Global entities: heating on/off, vacation temperature, heating mode.
 - The room card shows the heating status and setpoint of each room live and lets you change the setpoint with +/-. Rooms are matched by the thermostat entity, so no extra configuration is needed. The "reduce heating" hint is suppressed while the heating control pauses the thermostat for an open window.
 - Heating settings are stored separately (`.storage/room_climate.heating`). Changing them in the panel never reloads the ventilation advice.

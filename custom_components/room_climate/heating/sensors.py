@@ -44,16 +44,16 @@ async def async_setup_heating_sensors(
         if not isinstance(room, dict):
             continue
         label = str(room.get(CONF_ROOM_LABEL, room_id))
-        entities.append(SmartdomeRoomStatusSensor(hass, scope, room_id, label))
+        entities.append(HeatingRoomStatusSensor(hass, scope, room_id, label))
         for period, period_label in WINDOW_PAUSE_PERIODS.items():
             entities.append(
-                SmartdomeWindowPauseSensor(hass, scope, room_id, label, period, period_label)
+                HeatingWindowPauseSensor(hass, scope, room_id, label, period, period_label)
             )
 
     async_add_entities(entities, True)
 
 
-class SmartdomeRoomStatusSensor(SensorEntity):
+class HeatingRoomStatusSensor(SensorEntity):
     """Zustand eines Raums mit Zieltemperatur, Ist-Temperatur und Heizmodus als Attribute."""
 
     _attr_has_entity_name = True
@@ -162,7 +162,7 @@ class SmartdomeRoomStatusSensor(SensorEntity):
         self.async_write_ha_state()
 
 
-class SmartdomeWindowPauseSensor(SensorEntity):
+class HeatingWindowPauseSensor(SensorEntity):
     """Pausenzeit der Heizung bei offenem Fenster mit geschätzter Gas-Ersparnis."""
 
     _attr_has_entity_name = True

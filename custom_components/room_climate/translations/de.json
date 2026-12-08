@@ -18,7 +18,7 @@
           "quiet_hours_start": "Ruhezeit von",
           "quiet_hours_end": "Ruhezeit bis",
           "notification_tags": "Companion-App: Pushes ersetzen und entfernen",
-          "heating_enabled": "Heizungssteuerung (Smartdome)"
+          "heating_enabled": "Heizungssteuerung"
         },
         "data_description": {
           "outside_absolute_humidity": "Optional. Ohne Sensor wird die absolute Außenfeuchte aus Temperatur und Luftfeuchte der Wetter-Entität berechnet.",
@@ -26,7 +26,7 @@
           "home_presence": "Optional. Person, Gruppe oder Anwesenheitssensor des Haushalts. Solange niemand zu Hause ist, werden Lüftungs- und Rollladen-Pushes zurückgehalten und bei Rückkehr gesendet (falls noch relevant). Fenster- und Schimmelwarnungen kommen immer.",
           "quiet_hours_start": "Optional. In der Ruhezeit wird nur die erste Schimmelwarnung gepusht; zurückgehaltene Meldungen kommen danach, falls noch relevant.",
           "notification_tags": "Ersetzt ältere Pushes gleicher Art und entfernt sie, wenn sich die Lage erledigt hat. Nur für die Home-Assistant-Companion-App (notify.mobile_app_*) aktivieren.",
-          "heating_enabled": "Regelt Heizkörperthermostate mit Tag/Nacht- und Wochenplänen, Fensterpause und Außentemperatur-Abschaltung. Die Einstellungen liegen im Seitenpanel „Smartdome Heat“. Ist Smartdome Heat Control installiert, werden dessen Einstellungen und Entitäten übernommen, sobald es entfernt wurde."
+          "heating_enabled": "Regelt Heizkörperthermostate mit Tag/Nacht- und Wochenplänen, Fensterpause und Außentemperatur-Abschaltung. Die Einstellungen liegen im Seitenpanel „Room Climate Heizung“."
         }
       }
     },
@@ -67,7 +67,7 @@
           "quiet_hours_start": "Ruhezeit von",
           "quiet_hours_end": "Ruhezeit bis",
           "notification_tags": "Companion-App: Pushes ersetzen und entfernen",
-          "heating_enabled": "Heizungssteuerung (Smartdome)"
+          "heating_enabled": "Heizungssteuerung"
         },
         "data_description": {
           "outside_absolute_humidity": "Optional. Ohne Sensor wird die absolute Außenfeuchte aus Temperatur und Luftfeuchte der Wetter-Entität berechnet.",
@@ -75,7 +75,7 @@
           "home_presence": "Optional. Person, Gruppe oder Anwesenheitssensor des Haushalts. Solange niemand zu Hause ist, werden Lüftungs- und Rollladen-Pushes zurückgehalten und bei Rückkehr gesendet (falls noch relevant). Fenster- und Schimmelwarnungen kommen immer.",
           "quiet_hours_start": "Optional. In der Ruhezeit wird nur die erste Schimmelwarnung gepusht; zurückgehaltene Meldungen kommen danach, falls noch relevant.",
           "notification_tags": "Ersetzt ältere Pushes gleicher Art und entfernt sie, wenn sich die Lage erledigt hat. Nur für die Home-Assistant-Companion-App (notify.mobile_app_*) aktivieren.",
-          "heating_enabled": "Regelt Heizkörperthermostate mit Tag/Nacht- und Wochenplänen, Fensterpause und Außentemperatur-Abschaltung. Die Einstellungen liegen im Seitenpanel „Smartdome Heat“. Ist Smartdome Heat Control installiert, werden dessen Einstellungen und Entitäten übernommen, sobald es entfernt wurde."
+          "heating_enabled": "Regelt Heizkörperthermostate mit Tag/Nacht- und Wochenplänen, Fensterpause und Außentemperatur-Abschaltung. Die Einstellungen liegen im Seitenpanel „Room Climate Heizung“."
         }
       },
       "add_room_manual": {

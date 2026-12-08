@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smartdome Heat Control</title>
+  <title>Room Climate Heizung</title>
   <style>
     :root {
       --bg: #0b0f14;
@@ -1511,7 +1511,7 @@
   <div class="wrap">
     <div class="header">
       <div class="title-block">
-        <h1 data-i18n="title">Smartdome Heat Control</h1>
+        <h1 data-i18n="title">Room Climate Heizung</h1>
         <p data-i18n="subtitle">
           Tippe auf eine Kachel, um den Raum oder die globalen Einstellungen zu bearbeiten.
         </p>
@@ -1955,7 +1955,7 @@
   <div id="help-modal" class="modal hidden">
     <div class="modal-content help-modal-content">
       <div class="modal-header">
-        <h2>Smartdome Heat Control</h2>
+        <h2>Room Climate Heizung</h2>
         <div style="display:flex; gap:10px; align-items:center;">
           <div class="help-lang-toggle">
             <button id="help-lang-de">DE</button>
@@ -1986,8 +1986,8 @@
             <h3>🌡️ Heizpumpensteuerung</h3>
             <p>Alle Felder sind <strong>optional</strong> — du kannst die Integration auch nur mit Heizkörperventilen ohne zentrale Steuerung nutzen.</p>
             <ul>
-              <li><strong>Thermostat (Climate-Entity):</strong> Smartdome steuert einen Heizkreisregler (z.B. Lambdatronic, Fröling, Viessmann) per Solltemperatur. Der Boost-Delta-Wert hebt die Solltemperatur an, sobald ein Raum heizt, und senkt sie wieder wenn alle Räume warm sind.</li>
-              <li><strong>Switch:</strong> Smartdome schaltet einen smarten Schalter (z.B. Shelly, Sonoff) direkt ein oder aus — kein Temperatursensor notwendig, kein Boost-Delta erforderlich.</li>
+              <li><strong>Thermostat (Climate-Entity):</strong> Die Heizungssteuerung steuert einen Heizkreisregler (z.B. Lambdatronic, Fröling, Viessmann) per Solltemperatur. Der Boost-Delta-Wert hebt die Solltemperatur an, sobald ein Raum heizt, und senkt sie wieder wenn alle Räume warm sind.</li>
+              <li><strong>Switch:</strong> Die Heizungssteuerung schaltet einen smarten Schalter (z.B. Shelly, Sonoff) direkt ein oder aus — kein Temperatursensor notwendig, kein Boost-Delta erforderlich.</li>
               <li><strong>Temperatursensor:</strong> Optional — wird nur zum Monitoring verwendet. Nützlich wenn die Climate-Entity keinen guten internen Sensor hat.</li>
             </ul>
             <div class="help-tip">💡 Wenn du mehrere Heizkreise hast (z.B. Erdgeschoss / Obergeschoss), kannst du unter <em>Heizkreise</em> jedem Kreis eine eigene Heizpumpensteuerung zuweisen.</div>

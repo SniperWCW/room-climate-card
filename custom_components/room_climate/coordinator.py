@@ -404,10 +404,10 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "away_active": bool(panel.get("away_active")),
         }
 
-    def _smartdome_window_pause(self, climate_entity: str | None) -> bool:
-        """True while Smartdome Heat Control pauses this thermostat for an open window.
+    def _heating_window_pause(self, climate_entity: str | None) -> bool:
+        """True while the heating control pauses this thermostat for an open window.
 
-        Smartdome's room status sensors list their thermostats and report
+        The heating room status sensors list their thermostats and report
         ``window_pause_active``; no extra configuration is needed.
         """
         if not climate_entity:
@@ -542,9 +542,9 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         climate_state = self.hass.states.get(climate_entity) if climate_entity else None
         metrics["climate_entity"] = climate_entity
         metrics["heating_control"] = self._heating_control(climate_entity)
-        metrics["smartdome_window_pause"] = (
+        metrics["heating_window_pause"] = (
             bool(metrics["heating_control"] and metrics["heating_control"]["state"] == "window_pause")
-            or self._smartdome_window_pause(climate_entity)
+            or self._heating_window_pause(climate_entity)
         )
         metrics["climate"] = (
             {

@@ -41,7 +41,7 @@ const DEFAULT_WEEKLY_SCHEDULE = {
 
 const I18N = {
   en: {
-    title: "Smartdome Heat Control",
+    title: "Room Climate Heizung",
     subtitle:
       "Click a tile to edit a room or the global settings.",
     version: "Version",
@@ -324,7 +324,7 @@ const I18N = {
   },
 
   de: {
-    title: "Smartdome Heat Control",
+    title: "Room Climate Heizung",
     subtitle:
       "Tippe auf eine Kachel, um den Raum oder die globalen Einstellungen zu bearbeiten.",
     version: "Version",

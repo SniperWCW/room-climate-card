@@ -1,4 +1,4 @@
-"""Climate-Entities (ein Thermostat pro Raum) für Smartdome Heat Control."""
+"""Climate-Entities (ein Thermostat pro Raum) der Heizungssteuerung."""
 from __future__ import annotations
 
 from typing import Any
@@ -48,12 +48,12 @@ async def async_setup_entry(
         if not isinstance(room, dict):
             continue
         label = str(room.get(CONF_ROOM_LABEL, room_id))
-        entities.append(SmartdomeRoomClimate(hass, scope, room_id, label))
+        entities.append(HeatingRoomClimate(hass, scope, room_id, label))
 
     async_add_entities(entities)
 
 
-class SmartdomeRoomClimate(ClimateEntity):
+class HeatingRoomClimate(ClimateEntity):
     """Raum als Thermostat: zeigt Soll/Ist an und erlaubt, den Sollwert zu ändern.
 
     Die Entity steuert keine Hardware direkt. Sie zeigt die von der Integration
@@ -65,7 +65,7 @@ class SmartdomeRoomClimate(ClimateEntity):
     _attr_has_entity_name = True
     _attr_should_poll = False
     _attr_icon = "mdi:radiator"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.HEAT, HVACMode.OFF]
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
@@ -133,7 +133,7 @@ class SmartdomeRoomClimate(ClimateEntity):
         return HVACAction.IDLE
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         status = self._status()
         if status is None:
             return None
@@ -141,7 +141,7 @@ class SmartdomeRoomClimate(ClimateEntity):
         return float(value) if value is not None else None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         controller = self._get_controller()
         room = self._get_room()
         if controller is None or not room:

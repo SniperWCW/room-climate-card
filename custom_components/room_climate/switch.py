@@ -1,4 +1,4 @@
-"""Switch-Entities für Smartdome Heat Control."""
+"""Switch-Entities der Heizungssteuerung."""
 from __future__ import annotations
 
 import logging
@@ -81,9 +81,9 @@ async def async_setup_entry(
         if not isinstance(room, dict):
             continue
         label = str(room.get(CONF_ROOM_LABEL, room_id))
-        entities.append(SmartdomeRoomEnabledSwitch(hass, scope, room_id, label))
-        entities.append(SmartdomeRoomUseClimateSwitch(hass, scope, room_id, label))
-        entities.append(SmartdomeRoomAwaySwitch(hass, scope, room_id, label))
+        entities.append(HeatingRoomEnabledSwitch(hass, scope, room_id, label))
+        entities.append(HeatingRoomUseClimateSwitch(hass, scope, room_id, label))
+        entities.append(HeatingRoomAwaySwitch(hass, scope, room_id, label))
 
     async_add_entities(entities, True)
 
@@ -148,7 +148,7 @@ class SmartHeatingBaseSwitch(SwitchEntity):
 
 
 class SmartHeatingEnableSwitch(SmartHeatingBaseSwitch):
-    """Globaler Ein/Aus-Schalter für Smartdome Heat Control."""
+    """Globaler Ein/Aus-Schalter der Heizungssteuerung."""
 
     _attr_name = "Enabled"
     _attr_icon = "mdi:radiator"
@@ -179,7 +179,7 @@ class SmartHeatingEnableSwitch(SmartHeatingBaseSwitch):
         self._apply_config_update(config)
 
         _LOGGER.info(
-            "Smartdome Heat Control wurde %s",
+            "Heizungssteuerung wurde %s",
             "aktiviert" if enabled else "deaktiviert",
         )
 
@@ -227,13 +227,13 @@ class SmartHeatingModeSwitch(SmartHeatingBaseSwitch):
         self._apply_config_update(config)
 
         _LOGGER.info(
-            "Smartdome Heat Control Modus %s wurde %s",
+            "Heizungssteuerung Modus %s wurde %s",
             self._config_key,
             "aktiviert" if enabled else "deaktiviert",
         )
 
 
-class SmartdomeRoomBaseSwitch(SmartHeatingBaseSwitch):
+class HeatingRoomBaseSwitch(SmartHeatingBaseSwitch):
     """Basisklasse für raumbasierte Switches."""
 
     _attr_entity_category = None  # room switches are controls, not config
@@ -255,7 +255,7 @@ class SmartdomeRoomBaseSwitch(SmartHeatingBaseSwitch):
         self.async_write_ha_state()
 
 
-class SmartdomeRoomEnabledSwitch(SmartdomeRoomBaseSwitch):
+class HeatingRoomEnabledSwitch(HeatingRoomBaseSwitch):
     """Switch: Raum aktiv/inaktiv."""
 
     _attr_icon = "mdi:home-thermometer"
@@ -285,7 +285,7 @@ class SmartdomeRoomEnabledSwitch(SmartdomeRoomBaseSwitch):
         self._apply_room_config_update(CONF_ROOM_ENABLED, False)
 
 
-class SmartdomeRoomUseClimateSwitch(SmartdomeRoomBaseSwitch):
+class HeatingRoomUseClimateSwitch(HeatingRoomBaseSwitch):
     """Switch: Klimaanlage statt Ventil verwenden."""
 
     _attr_icon = "mdi:air-conditioner"
@@ -315,7 +315,7 @@ class SmartdomeRoomUseClimateSwitch(SmartdomeRoomBaseSwitch):
         self._apply_room_config_update(CONF_ROOM_USE_CLIMATE, False)
 
 
-class SmartdomeRoomAwaySwitch(SmartdomeRoomBaseSwitch):
+class HeatingRoomAwaySwitch(HeatingRoomBaseSwitch):
     """Switch: Away-Modus für diesen Raum (unabhängig vom globalen Away-Modus)."""
 
     _attr_icon = "mdi:home-export-outline"

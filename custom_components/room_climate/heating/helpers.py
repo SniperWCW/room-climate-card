@@ -1,4 +1,4 @@
-"""Helper-Funktionen für Smartdome Heat Control."""
+"""Helper-Funktionen der Heizungssteuerung."""
 from __future__ import annotations
 
 import logging

@@ -1168,10 +1168,10 @@ def evaluate_room(
             mold_reason += " Regelmäßig stoßlüften und den Raum gleichmäßig beheizen."
 
     reduce_heating_reason = None
-    # Smartdome Heat Control pauses the thermostat on its own while the window
+    # the heating control pauses the thermostat on its own while the window
     # is open, so there is nothing left for the user to turn down.
-    smartdome_pause = bool(metrics.get("smartdome_window_pause"))
-    if inputs_available and heating["enabled"] and window_open and smartdome_pause:
+    heating_pause = bool(metrics.get("heating_window_pause"))
+    if inputs_available and heating["enabled"] and window_open and heating_pause:
         reduce_heating_reason = None
     elif inputs_available and heating["enabled"] and window_open:
         reduce_heating_reason = "Fenster offen – Thermostat herunterregeln, solange gelüftet wird."
@@ -1270,7 +1270,7 @@ def evaluate_room(
         "heating_active": heating["active"],
         "heating_target_temperature": heating["target"],
         "reduce_heating": reduce_heating,
-        "heating_handled_by": "smartdome" if smartdome_pause else None,
+        "heating_handled_by": "heating" if heating_pause else None,
         "heating_control": metrics.get("heating_control"),
         "reduce_heating_reason": reduce_heating_reason,
         "notification_flags": {
