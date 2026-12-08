@@ -1730,14 +1730,14 @@ function createEntityPicker({
     <div class="entity-picker" id="${pickerId}">
       <button type="button" class="entity-picker-trigger">
         <span class="entity-picker-icon">${
-          selectedItem ? getEntityIcon(selectedItem.entity_id) : "—"
+          selectedItem ? getEntityIcon(selectedItem.entity_id) : effectiveValue ? "•" : "—"
         }</span>
         <span class="entity-picker-label ${
-          selectedItem ? "" : "entity-picker-empty"
+          selectedItem || effectiveValue ? "" : "entity-picker-empty"
         }">${
           selectedItem
             ? escapeHtml(getEntityTitle(selectedItem))
-            : escapeHtml(emptyLabel)
+            : escapeHtml(effectiveValue || emptyLabel)
         }</span>
       </button>
     </div>
