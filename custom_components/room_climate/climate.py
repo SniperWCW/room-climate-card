@@ -53,6 +53,8 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
+_NATIVE_API = hasattr(ClimateEntity, "native_current_temperature")
+
 class HeatingRoomClimate(ClimateEntity):
     """Raum als Thermostat: zeigt Soll/Ist an und erlaubt, den Sollwert zu ändern.
 
@@ -65,7 +67,10 @@ class HeatingRoomClimate(ClimateEntity):
     _attr_has_entity_name = True
     _attr_should_poll = False
     _attr_icon = "mdi:radiator"
-    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    if _NATIVE_API:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.HEAT, HVACMode.OFF]
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
@@ -132,16 +137,14 @@ class HeatingRoomClimate(ClimateEntity):
             return HVACAction.HEATING
         return HVACAction.IDLE
 
-    @property
-    def native_current_temperature(self) -> float | None:
+    def _current_temperature_value(self) -> float | None:
         status = self._status()
         if status is None:
             return None
         value = status["current_temperature"]
         return float(value) if value is not None else None
 
-    @property
-    def native_target_temperature(self) -> float | None:
+    def _target_temperature_value(self) -> float | None:
         controller = self._get_controller()
         room = self._get_room()
         if controller is None or not room:
@@ -231,3 +234,20 @@ class HeatingRoomClimate(ClimateEntity):
     @callback
     def _handle_update(self, room_states: dict[str, Any]) -> None:
         self.async_write_ha_state()
+
+
+# Neuere HA-Versionen erwarten native_*-Properties, ältere die klassischen.
+if _NATIVE_API:
+    HeatingRoomClimate.native_current_temperature = property(
+        HeatingRoomClimate._current_temperature_value
+    )
+    HeatingRoomClimate.native_target_temperature = property(
+        HeatingRoomClimate._target_temperature_value
+    )
+else:
+    HeatingRoomClimate.current_temperature = property(
+        HeatingRoomClimate._current_temperature_value
+    )
+    HeatingRoomClimate.target_temperature = property(
+        HeatingRoomClimate._target_temperature_value
+    )
