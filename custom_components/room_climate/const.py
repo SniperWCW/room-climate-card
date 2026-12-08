@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "room_climate"
-PLATFORMS = ["sensor", "binary_sensor"]
+PLATFORMS = ["sensor", "binary_sensor", "climate", "switch", "number", "select"]
 
 CONF_ROOMS = "rooms"
 CONF_OUTSIDE_ABSOLUTE_HUMIDITY = "outside_absolute_humidity"
@@ -46,6 +46,7 @@ CONF_CLIMATE = "climate"
 CONF_CO2 = "co2"
 CONF_PRESENCE = "presence"
 CONF_WALL_QUALITY = "wall_quality"
+CONF_HEATING_ENABLED = "heating_enabled"
 
 # Temperature factor f_Rsi of the coldest relevant wall surface (DIN 4108-2):
 # surface = outside + f_Rsi * (inside - outside). 0.7 is the minimum required

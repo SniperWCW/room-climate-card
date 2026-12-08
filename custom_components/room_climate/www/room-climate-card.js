@@ -7,6 +7,39 @@ class RoomClimateCard extends HTMLElement {
     this._outsideForecastUnsubscribe = null;
     this._outsideForecastRequestId = 0;
     this._outsideForecastLastRequestAt = 0;
+    // Heating buttons are re-rendered with the card, so one delegated listener
+    // on the host element serves them all.
+    this.addEventListener("click", (event) => this.onHeatingClick(event));
+  }
+
+  onHeatingClick(event) {
+    const button = event.target?.closest?.("[data-rc-heat]");
+    if (!button || !this._hass) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const entityId = button.dataset.rcEntity;
+    const stateObj = this._hass.states?.[entityId];
+    const current = this.num(stateObj?.attributes?.temperature);
+    if (current === null) return;
+    const step = this.num(button.dataset.rcStep) || 0.5;
+    const direction = button.dataset.rcHeat === "up" ? 1 : -1;
+    let next = Math.round(((current + direction * step) / step)) * step;
+    const min = this.num(stateObj.attributes.min_temp);
+    const max = this.num(stateObj.attributes.max_temp);
+    if (min !== null) next = Math.max(min, next);
+    if (max !== null) next = Math.min(max, next);
+    next = Math.round(next * 100) / 100;
+    Promise.resolve(
+      this._hass.callService("climate", "set_temperature", { entity_id: entityId, temperature: next })
+    ).catch((error) => {
+      this.dispatchEvent(
+        new CustomEvent("hass-notification", {
+          detail: { message: error?.message || "Sollwert konnte nicht gesetzt werden." },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    });
   }
 
   static getConfigElement() {
@@ -69,6 +102,14 @@ class RoomClimateCard extends HTMLElement {
           stateObj?.attributes?.managed_by === "room_climate" || this.isManagedScoreEntity(entityId, stateObj)
         )
         .map(([entityId]) => entityId);
+      // Heating control entities of the rooms are shown live in the room chips.
+      const heatingIds = new Set();
+      for (const entityId of this._relevantEntityIds) {
+        const control = states[entityId]?.attributes?.heating_control;
+        if (control?.climate_entity) heatingIds.add(control.climate_entity);
+        if (control?.status_entity) heatingIds.add(control.status_entity);
+      }
+      this._relevantEntityIds = [...new Set([...this._relevantEntityIds, ...heatingIds])];
     }
     return this._relevantEntityIds;
   }
@@ -239,6 +280,7 @@ class RoomClimateCard extends HTMLElement {
         wallHumidity: this.num(attrs.wall_surface_humidity),
         heatingActive: attrs.heating_active === true,
         heatingTarget: this.num(attrs.heating_target_temperature),
+        heatingControl: attrs.heating_control || null,
         reduceHeating: attrs.reduce_heating === true,
         reduceHeatingReason: esc(attrs.reduce_heating_reason || ""),
         dataQuality: attrs.data_quality || "good",
@@ -1531,6 +1573,46 @@ class RoomClimateCard extends HTMLElement {
     return actions;
   }
 
+  heatingControlInfo(room) {
+    const control = room.heatingControl;
+    if (!control) return null;
+    const states = this._hass?.states || {};
+    const climate = control.climate_entity ? states[control.climate_entity] : null;
+    const status = control.status_entity ? states[control.status_entity] : null;
+    const key = status?.state && status.state !== "unavailable" ? status.state : control.state || "idle";
+    return {
+      key,
+      entityId: climate ? control.climate_entity : null,
+      target: this.num(climate?.attributes?.temperature) ?? this.num(control.target),
+      step: this.num(climate?.attributes?.target_temp_step) || 0.5,
+      away: control.away_active === true,
+    };
+  }
+
+  heatingControlChip(info) {
+    const esc = (value) => this.escapeHtml(value);
+    const labels = {
+      heating: "Heizt",
+      idle: "Heizung bereit",
+      residual_hold: "Restwärme",
+      window_pause: "Fensterpause",
+      off: "Heizung aus",
+    };
+    const tone = info.key === "heating" ? " rc-chip--warm" : info.key === "window_pause" ? " rc-chip--info" : "";
+    const label = esc(labels[info.key] || info.key);
+    let target = "";
+    if (info.target !== null && info.entityId && info.key !== "off") {
+      const attrs = `data-rc-entity="${esc(info.entityId)}" data-rc-step="${esc(info.step)}"`;
+      target = `<button type="button" class="rc-heat-btn" data-rc-heat="down" ${attrs} aria-label="Soll senken">−</button>
+        <span>${this.fmt(info.target)} °C</span>
+        <button type="button" class="rc-heat-btn" data-rc-heat="up" ${attrs} aria-label="Soll erhöhen">+</button>`;
+    } else if (info.target !== null && info.key !== "off") {
+      target = `<span>${this.fmt(info.target)} °C</span>`;
+    }
+    const away = info.away ? `<ha-icon icon="mdi:home-export-outline" title="Abwesenheit"></ha-icon>` : "";
+    return `<span class="rc-chip rc-chip--heat${tone}" title="Heizungssteuerung"><ha-icon icon="mdi:radiator"></ha-icon>${label}${away}${target}</span>`;
+  }
+
   roomChips(room) {
     const chips = [
       `<span class="rc-chip"><ha-icon icon="mdi:thermometer"></ha-icon>${this.fmt(room.temperature)} °C</span>`,
@@ -1543,7 +1625,10 @@ class RoomClimateCard extends HTMLElement {
       );
     }
     if (room.windowOpen) chips.push(`<span class="rc-chip rc-chip--info"><ha-icon icon="mdi:window-open-variant"></ha-icon>Fenster offen</span>`);
-    if (room.heatingActive) {
+    const control = this.heatingControlInfo(room);
+    if (control) {
+      chips.push(this.heatingControlChip(control));
+    } else if (room.heatingActive) {
       chips.push(
         `<span class="rc-chip rc-chip--warm"><ha-icon icon="mdi:radiator"></ha-icon>Heizt${room.heatingTarget !== null ? ` auf ${this.fmt(room.heatingTarget)} °C` : ""}</span>`
       );
@@ -1727,6 +1812,14 @@ class RoomClimateCard extends HTMLElement {
         .rc-chip ha-icon { --mdc-icon-size: 15px; color: var(--secondary-text-color); }
         .rc-chip--info { background: color-mix(in srgb, var(--rc-info) 14%, transparent); }
         .rc-chip--warm { background: color-mix(in srgb, var(--rc-warn) 16%, transparent); }
+        .rc-chip--heat { gap: 6px; }
+        .rc-heat-btn {
+          width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+          font-size: 15px; line-height: 22px; cursor: pointer;
+          color: var(--primary-text-color);
+          background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+        }
+        .rc-heat-btn:hover { background: color-mix(in srgb, var(--primary-text-color) 22%, transparent); }
         .rc-chip--warn { background: color-mix(in srgb, var(--rc-warn) 18%, transparent); }
         .rc-chip--error { background: color-mix(in srgb, var(--rc-error) 16%, transparent); }
         .rc-room-text { line-height: 1.4; color: var(--secondary-text-color); }

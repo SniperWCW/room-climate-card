@@ -1271,6 +1271,7 @@ def evaluate_room(
         "heating_target_temperature": heating["target"],
         "reduce_heating": reduce_heating,
         "heating_handled_by": "smartdome" if smartdome_pause else None,
+        "heating_control": metrics.get("heating_control"),
         "reduce_heating_reason": reduce_heating_reason,
         "notification_flags": {
             NOTIFICATION_VENTILATE: ventilate_push,

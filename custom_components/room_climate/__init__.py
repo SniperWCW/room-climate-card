@@ -20,6 +20,8 @@ from .const import (
     THERMAL_COMFORT_PLATFORM,
 )
 from .coordinator import RoomClimateConfigEntry, RoomClimateCoordinator
+from .heating.runtime import async_prepare_heating, async_start_heating, async_stop_heating
+from .heating.state import HEATING_KEY
 
 _LOGGER = logging.getLogger(__name__)
 # Configured through the UI only; required by hassfest because async_setup exists.
@@ -150,7 +152,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: RoomClimateConfigEntry) 
         domain_data["card_resource_url"] = card_resource_url
 
     await coordinator.async_config_entry_first_refresh()
+
+    # Die Heizungssteuerung darf die Lüftungsempfehlungen nicht verhindern. Schlägt
+    # ihre Vorbereitung fehl, läuft Room Climate ohne sie weiter.
+    heating_ready = False
+    try:
+        heating_ready = await async_prepare_heating(hass, entry) is not None
+    except Exception:
+        _LOGGER.exception("Heizungssteuerung konnte nicht vorbereitet werden")
+        domain_data.pop(HEATING_KEY, None)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    if heating_ready:
+        try:
+            await async_start_heating(hass, entry)
+        except Exception:
+            _LOGGER.exception("Heizungssteuerung konnte nicht gestartet werden")
+
     coordinator.start_window_tracking()
     _prune_removed_room_registry_entries(hass, entry)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
@@ -160,6 +179,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RoomClimateConfigEntry) 
 async def async_unload_entry(hass: HomeAssistant, entry: RoomClimateConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
+        await async_stop_heating(hass)
         domain_data = hass.data.get(DOMAIN, {})
         # single_config_entry: unloading the entry removes the card resource.
         if domain_data.get("card_registered"):

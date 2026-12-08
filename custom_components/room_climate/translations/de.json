@@ -17,14 +17,16 @@
           "home_presence": "Jemand ist zu Hause",
           "quiet_hours_start": "Ruhezeit von",
           "quiet_hours_end": "Ruhezeit bis",
-          "notification_tags": "Companion-App: Pushes ersetzen und entfernen"
+          "notification_tags": "Companion-App: Pushes ersetzen und entfernen",
+          "heating_enabled": "Heizungssteuerung (Smartdome)"
         },
         "data_description": {
           "outside_absolute_humidity": "Optional. Ohne Sensor wird die absolute Außenfeuchte aus Temperatur und Luftfeuchte der Wetter-Entität berechnet.",
           "wall_quality": "Bestimmt, wie kalt Außenwände im Winter werden. Wird für die Schimmelrisiko-Abschätzung genutzt.",
           "home_presence": "Optional. Person, Gruppe oder Anwesenheitssensor des Haushalts. Solange niemand zu Hause ist, werden Lüftungs- und Rollladen-Pushes zurückgehalten und bei Rückkehr gesendet (falls noch relevant). Fenster- und Schimmelwarnungen kommen immer.",
           "quiet_hours_start": "Optional. In der Ruhezeit wird nur die erste Schimmelwarnung gepusht; zurückgehaltene Meldungen kommen danach, falls noch relevant.",
-          "notification_tags": "Ersetzt ältere Pushes gleicher Art und entfernt sie, wenn sich die Lage erledigt hat. Nur für die Home-Assistant-Companion-App (notify.mobile_app_*) aktivieren."
+          "notification_tags": "Ersetzt ältere Pushes gleicher Art und entfernt sie, wenn sich die Lage erledigt hat. Nur für die Home-Assistant-Companion-App (notify.mobile_app_*) aktivieren.",
+          "heating_enabled": "Regelt Heizkörperthermostate mit Tag/Nacht- und Wochenplänen, Fensterpause und Außentemperatur-Abschaltung. Die Einstellungen liegen im Seitenpanel „Smartdome Heat“. Ist Smartdome Heat Control installiert, werden dessen Einstellungen und Entitäten übernommen, sobald es entfernt wurde."
         }
       }
     },
@@ -64,14 +66,16 @@
           "home_presence": "Jemand ist zu Hause",
           "quiet_hours_start": "Ruhezeit von",
           "quiet_hours_end": "Ruhezeit bis",
-          "notification_tags": "Companion-App: Pushes ersetzen und entfernen"
+          "notification_tags": "Companion-App: Pushes ersetzen und entfernen",
+          "heating_enabled": "Heizungssteuerung (Smartdome)"
         },
         "data_description": {
           "outside_absolute_humidity": "Optional. Ohne Sensor wird die absolute Außenfeuchte aus Temperatur und Luftfeuchte der Wetter-Entität berechnet.",
           "wall_quality": "Bestimmt, wie kalt Außenwände im Winter werden. Wird für die Schimmelrisiko-Abschätzung genutzt.",
           "home_presence": "Optional. Person, Gruppe oder Anwesenheitssensor des Haushalts. Solange niemand zu Hause ist, werden Lüftungs- und Rollladen-Pushes zurückgehalten und bei Rückkehr gesendet (falls noch relevant). Fenster- und Schimmelwarnungen kommen immer.",
           "quiet_hours_start": "Optional. In der Ruhezeit wird nur die erste Schimmelwarnung gepusht; zurückgehaltene Meldungen kommen danach, falls noch relevant.",
-          "notification_tags": "Ersetzt ältere Pushes gleicher Art und entfernt sie, wenn sich die Lage erledigt hat. Nur für die Home-Assistant-Companion-App (notify.mobile_app_*) aktivieren."
+          "notification_tags": "Ersetzt ältere Pushes gleicher Art und entfernt sie, wenn sich die Lage erledigt hat. Nur für die Home-Assistant-Companion-App (notify.mobile_app_*) aktivieren.",
+          "heating_enabled": "Regelt Heizkörperthermostate mit Tag/Nacht- und Wochenplänen, Fensterpause und Außentemperatur-Abschaltung. Die Einstellungen liegen im Seitenpanel „Smartdome Heat“. Ist Smartdome Heat Control installiert, werden dessen Einstellungen und Entitäten übernommen, sobald es entfernt wurde."
         }
       },
       "add_room_manual": {
@@ -214,6 +218,24 @@
       "reduce_heating": {
         "name": "Heizung herunterregeln"
       }
+    }
+  },
+  "services": {
+    "heating_update_config": {
+      "name": "Heizungskonfiguration ändern",
+      "description": "Ändert die Konfiguration der Heizungssteuerung (teilweise oder vollständig)."
+    },
+    "heating_add_room": {
+      "name": "Heizungsraum hinzufügen",
+      "description": "Fügt der Heizungssteuerung einen Raum hinzu."
+    },
+    "heating_remove_room": {
+      "name": "Heizungsraum entfernen",
+      "description": "Entfernt einen Raum aus der Heizungssteuerung."
+    },
+    "heating_reload": {
+      "name": "Heizungsräume erkennen",
+      "description": "Ergänzt Räume, die aus den Bereichen von Home Assistant erkannt werden."
     }
   }
 }

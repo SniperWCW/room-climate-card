@@ -1,0 +1,291 @@
+"""Konstanten der Heizungssteuerung (ehemals Smartdome Heat Control)."""
+
+from ..const import DOMAIN
+
+# Domain und Speicherschlüssel der früheren, eigenständigen Integration. Sie werden
+# für die Übernahme bestehender Daten und den Speicherort der Fensterstatistik
+# gebraucht und dürfen sich nicht ändern.
+LEGACY_DOMAIN = "smartdome_heat_control"
+
+DATA_CONTROLLER = "controller"
+DATA_ENABLED = "enabled"
+
+# Dispatcher-Signal: wird nach jeder Auswertung mit dem Raumzustand gesendet,
+# damit Entities (z.B. sensor.py) sich ohne Polling aktualisieren können.
+SIGNAL_ROOM_STATE_UPDATED = f"{DOMAIN}_room_state_updated"
+SIGNAL_WINDOW_STATS_UPDATED = f"{DOMAIN}_window_stats_updated"
+
+
+# Services
+SERVICE_UPDATE_CONFIG = "heating_update_config"
+SERVICE_ADD_ROOM = "heating_add_room"
+SERVICE_REMOVE_ROOM = "heating_remove_room"
+SERVICE_RELOAD = "heating_reload"
+
+# Globale Config-Keys
+CONF_MAIN_THERMOSTAT = "main_thermostat"
+CONF_MAIN_SENSOR = "main_sensor"
+# Sollwert des Hauptthermostats ohne Wärmebedarf; None = Mindesttemperatur des Geräts.
+CONF_MAIN_IDLE_TEMPERATURE = "main_idle_temperature"
+
+# Heizkreise
+CONF_CIRCUITS = "circuits"
+CONF_CIRCUIT_LABEL = "label"
+CONF_CIRCUIT_MAIN_THERMOSTAT = "main_thermostat"
+CONF_CIRCUIT_MAIN_SENSOR = "main_sensor"
+CONF_CIRCUIT_IDLE_TEMPERATURE = "idle_temperature"
+CONF_CIRCUIT_ENABLED = "enabled"
+CONF_ROOM_CIRCUIT_ID = "circuit_id"
+CONF_BOOST_DELTA = "boost_delta"
+CONF_TOLERANCE = "tolerance"
+CONF_NIGHT_START = "night_start"
+CONF_MORNING_BOOST_START = "morning_boost_start"
+CONF_MORNING_BOOST_END = "morning_boost_end"
+CONF_ROOMS = "rooms"
+CONF_ROOM_WINDOW_SENSOR = "window_sensor"
+CONF_ROOM_WINDOW_SENSORS = "window_sensors"
+
+CONF_ENERGY_RESIDUAL_HEAT_HOLD = "energy_residual_heat_hold"
+DEFAULT_ENERGY_RESIDUAL_HEAT_HOLD = 180
+
+# Room-Keys
+CONF_ROOM_LABEL = "label"
+CONF_ROOM_AREA_ID = "area_id"
+CONF_ROOM_THERMOSTAT = "thermostat"
+CONF_ROOM_SENSOR = "sensor"
+CONF_ROOM_TARGET_DAY = "target_day"
+CONF_ROOM_TARGET_NIGHT = "target_night"
+CONF_ROOM_DAY_START = "day_start"
+CONF_ROOM_NIGHT_START = "night_start"
+CONF_ROOM_ENABLED = "enabled"
+CONF_ROOM_NIGHT_SETBACK_ENABLED = "night_setback_enabled"
+CONF_ROOM_CALLING_FOR_HEAT = "calling_for_heat"
+
+#Uralub und weg
+CONF_VACATION_ENABLED = "vacation_enabled"
+CONF_VACATION_TEMPERATURE = "vacation_temperature"
+CONF_AWAY_ENABLED = "away_enabled"
+CONF_ROOM_AWAY_TEMPERATURE = "away_temperature"
+CONF_WINDOW_OPEN_DELAY = "window_open_delay"
+CONF_WINDOW_CLOSE_DELAY = "window_close_delay"
+
+# Global config
+CONF_HEATING_MODE = "heating_mode"
+
+# Room learning keys
+CONF_ROOM_LEARNED_OVERSHOOT = "learned_overshoot"
+CONF_ROOM_LEARNED_OVERSHOOT_SHORT = "learned_overshoot_short"
+CONF_ROOM_LEARNED_OVERSHOOT_MEDIUM = "learned_overshoot_medium"
+CONF_ROOM_LEARNED_OVERSHOOT_LONG = "learned_overshoot_long"
+CONF_ROOM_HEATING_CYCLE_ACTIVE = "heating_cycle_active"
+CONF_ROOM_CYCLE_TARGET_TEMP = "cycle_target_temp"
+CONF_ROOM_CYCLE_PEAK_TEMP = "cycle_peak_temp"
+CONF_ROOM_CYCLE_START_TS = "cycle_start_ts"
+CONF_ROOM_CYCLE_PEAKED = "cycle_peaked"
+
+# Adaptive bucket boundaries (seconds)
+ADAPTIVE_BUCKET_SHORT_MAX_SECS = 900   # < 15 min
+ADAPTIVE_BUCKET_MEDIUM_MAX_SECS = 2700  # 15–45 min
+                                        # > 45 min = long bucket
+
+CONF_ROOM_CONTROL_PROFILE = "control_profile"
+CONF_ROOM_THERMOSTAT_OFFSET = "thermostat_offset"
+
+CONTROL_PROFILE_STANDARD = "standard"
+CONTROL_PROFILE_SELF_REGULATING = "self_regulating"
+
+DEFAULT_ROOM_CONTROL_PROFILE = CONTROL_PROFILE_STANDARD
+DEFAULT_ROOM_THERMOSTAT_OFFSET = 0.0
+
+# Steuertyp Hauptthermostat / Heizkreis (Thermostat oder Switch)
+CONF_MAIN_CONTROL_TYPE = "main_control_type"
+CONF_MAIN_SWITCH = "main_switch"
+CONF_CIRCUIT_CONTROL_TYPE = "control_type"
+CONF_CIRCUIT_MAIN_SWITCH = "main_switch"
+
+CONTROL_TYPE_THERMOSTAT = "thermostat"
+CONTROL_TYPE_SWITCH = "switch"
+
+DEFAULT_MAIN_CONTROL_TYPE = CONTROL_TYPE_THERMOSTAT
+
+#Wochenplan
+CONF_ROOM_WEEKLY_SCHEDULE = "weekly_schedule"
+
+DEFAULT_ROOM_WEEKLY_SCHEDULE = {
+    "monday": [],
+    "tuesday": [],
+    "wednesday": [],
+    "thursday": [],
+    "friday": [],
+    "saturday": [],
+    "sunday": [],
+}
+
+# Heating modes
+HEATING_MODE_COMFORT = "comfort"
+HEATING_MODE_BALANCED = "balanced"
+HEATING_MODE_ENERGY = "energy"
+HEATING_MODE_ADAPTIVE = "adaptive"
+
+HEATING_MODES = [
+    HEATING_MODE_COMFORT,
+    HEATING_MODE_BALANCED,
+    HEATING_MODE_ENERGY,
+    HEATING_MODE_ADAPTIVE,
+]
+
+DEFAULT_HEATING_MODE = HEATING_MODE_BALANCED
+
+# Adaptive defaults
+DEFAULT_ADAPTIVE_OVERSHOOT = 0.3
+MIN_ADAPTIVE_OVERSHOOT = 0.0
+MAX_ADAPTIVE_OVERSHOOT = 1.5
+
+# Per-bucket defaults (short cycles overshoot less, long cycles overshoot more)
+DEFAULT_ADAPTIVE_OVERSHOOT_SHORT = 0.2
+DEFAULT_ADAPTIVE_OVERSHOOT_MEDIUM = 0.4
+DEFAULT_ADAPTIVE_OVERSHOOT_LONG = 0.7
+
+DEFAULT_WINDOW_OPEN_DELAY = 120
+DEFAULT_WINDOW_CLOSE_DELAY = 60
+
+
+
+# Außentemperatur-Abschaltung
+CONF_OUTDOOR_SENSOR = "outdoor_sensor"
+CONF_OUTDOOR_TEMP_CUTOFF_ENABLED = "outdoor_temp_cutoff_enabled"
+CONF_OUTDOOR_TEMP_CUTOFF = "outdoor_temp_cutoff"
+DEFAULT_OUTDOOR_TEMP_CUTOFF_ENABLED = False
+DEFAULT_OUTDOOR_TEMP_CUTOFF = 15.0
+CONF_OUTDOOR_CUTOFF_HYSTERESIS = "outdoor_cutoff_hysteresis"
+DEFAULT_OUTDOOR_CUTOFF_HYSTERESIS = 2.0
+# Mindest-Raumtemperatur während der Außensperre; 0 = aus (Heizung ganz gesperrt)
+CONF_OUTDOOR_MIN_ROOM_TEMPERATURE = "outdoor_min_room_temperature"
+DEFAULT_OUTDOOR_MIN_ROOM_TEMPERATURE = 0.0
+
+# Feature #54 – Globale Temperatureinstellungen
+CONF_GLOBAL_TARGET_DAY = "global_target_day"
+CONF_GLOBAL_TARGET_NIGHT = "global_target_night"
+CONF_GLOBAL_AWAY_TEMPERATURE = "global_away_temperature"
+DEFAULT_GLOBAL_TARGET_DAY = 21.0
+DEFAULT_GLOBAL_TARGET_NIGHT = 18.0
+DEFAULT_GLOBAL_AWAY_TEMPERATURE = 17.0
+
+# Feature #53 – Reihenfolge der Räume
+CONF_ROOM_ORDER = "order"
+
+# Feature #56 – Heizmodus pro Raum
+CONF_ROOM_HEATING_MODE = "room_heating_mode"
+
+# Feature #69 – Klimaanlage pro Raum
+CONF_ROOM_CLIMATE_ENTITY = "climate_entity"
+CONF_ROOM_USE_CLIMATE = "use_climate"
+
+# Feature – Mehrere Heizkörperventile pro Raum
+CONF_ROOM_EXTRA_THERMOSTATS = "extra_thermostats"
+DEFAULT_ROOM_EXTRA_THERMOSTATS: list[str] = []
+
+# Feature #77 – Schalter-Aktoren pro Raum (z.B. Shelly-Relais für Fußbodenheizung)
+CONF_ROOM_SWITCH_ACTUATORS = "switch_actuators"
+CONF_ROOM_HYSTERESIS = "hysteresis"
+CONF_ROOM_SWITCH_MIN_ON = "switch_min_on"
+CONF_ROOM_SWITCH_MIN_OFF = "switch_min_off"
+DEFAULT_ROOM_SWITCH_ACTUATORS: list[str] = []
+DEFAULT_ROOM_HYSTERESIS = None  # None = globale Toleranz verwenden
+DEFAULT_ROOM_SWITCH_MIN_ON = 5  # Minuten
+DEFAULT_ROOM_SWITCH_MIN_OFF = 5  # Minuten
+SWITCH_ACTUATOR_DOMAINS = ("switch", "input_boolean")
+
+# Feature – Away-Modus pro Raum
+CONF_ROOM_AWAY_ENABLED = "room_away_enabled"
+DEFAULT_ROOM_AWAY_ENABLED = False
+
+# Feature – Sollwert-Abgleich pro Raum (opt-in)
+# Prüft, ob das Thermostat den gesendeten Sollwert übernommen hat, und sendet
+# bei Abweichung begrenzt erneut. Begrenzende Ventile (z. B. max. 28 °C) werden
+# erkannt; manuelle Änderungen am Ventil werden nicht überschrieben.
+CONF_ROOM_TARGET_RECONCILE_ENABLED = "room_target_reconcile_enabled"
+DEFAULT_ROOM_TARGET_RECONCILE_ENABLED = False
+RECONCILE_TOLERANCE = 0.5  # °C
+RECONCILE_RETRY_INTERVAL = 600  # s zwischen Wiederholungen
+RECONCILE_MAX_ATTEMPTS = 2  # danach gilt das Ventil als begrenzend
+
+# Feature – Zeitlich begrenzter Komfort-Override pro Raum (opt-in)
+# Ein am Heizkörperthermostat oder an der Climate-Entity des Raums angehobener
+# Sollwert wird als temporäre Komfortanforderung behandelt, ohne Tag/Nacht-
+# Werte, Wochenplan oder Urlaubsmodus dauerhaft zu verändern.
+CONF_ROOM_COMFORT_OVERRIDE_ENABLED = "room_comfort_override_enabled"
+DEFAULT_ROOM_COMFORT_OVERRIDE_ENABLED = False
+COMFORT_OVERRIDE_DURATION_SECONDS = 3600
+COMFORT_OVERRIDE_MIN_DELTA = 0.5  # °C Anhebung, ab der ein Override erkannt wird
+COMFORT_OVERRIDE_OWN_VALUE_TOLERANCE = 0.25  # °C, Treffer = eigener Wert
+COMFORT_OVERRIDE_OWN_VALUE_WINDOW = 900  # s, so lange gelten gesendete Werte als "eigen"
+COMFORT_OVERRIDE_CONFIG_GRACE = 180  # s Ruhezeit nach Panel-/Config-Änderung
+COMFORT_OVERRIDE_WINDOW_GRACE = 600  # s Ruhezeit nach Fenster-offen-Pause
+
+# Feature #70 – Kühlen
+CONF_COOLING_ENABLED = "cooling_enabled"
+CONF_COOLING_AUTO = "cooling_auto"
+CONF_COOLING_THRESHOLD = "cooling_threshold"
+DEFAULT_COOLING_ENABLED = False
+DEFAULT_COOLING_AUTO = False
+DEFAULT_COOLING_THRESHOLD = 24.0
+
+CONF_ROOM_COOL_TARGET_DAY = "cool_target_day"
+CONF_ROOM_COOL_TARGET_NIGHT = "cool_target_night"
+CONF_ROOM_CLIMATE_FAN_MODE = "climate_fan_mode"
+CONF_ROOM_CLIMATE_PRESET = "climate_preset"
+CONF_ROOM_CLIMATE_HVAC_MODE = "climate_hvac_mode"
+CONF_ROOM_CLIMATE_HEAT_BOOST = "climate_heat_boost"
+DEFAULT_ROOM_COOL_TARGET_DAY = 23.0
+DEFAULT_ROOM_COOL_TARGET_NIGHT = 24.0
+DEFAULT_ROOM_CLIMATE_FAN_MODE = "auto"
+DEFAULT_ROOM_CLIMATE_PRESET = ""
+DEFAULT_ROOM_CLIMATE_HVAC_MODE = "cool"
+DEFAULT_ROOM_CLIMATE_HEAT_BOOST = False
+
+# Defaults
+DEFAULT_ENABLED = True
+DEFAULT_BOOST_DELTA = 2.0
+# Mindestabstand des Hauptthermostat-Sollwerts über dessen eigener Temperatur bei Wärmebedarf
+MIN_MAIN_BOOST_DELTA = 2.0
+# Verliert das Hauptthermostat den gesendeten Sollwert, frühestens nach so vielen Sekunden erneut senden
+MAIN_RESEND_INTERVAL = 300
+DEFAULT_TOLERANCE = 0.5
+DEFAULT_NIGHT_START = "22:00"
+DEFAULT_MORNING_BOOST_START = "05:00"
+DEFAULT_MORNING_BOOST_END = "05:30"
+DEFAULT_TARGET_DAY = 21.0
+DEFAULT_TARGET_NIGHT = 18.0
+DEFAULT_VACATION_ENABLED = False
+DEFAULT_VACATION_TEMPERATURE = 14.0
+DEFAULT_AWAY_ENABLED = False
+DEFAULT_ROOM_AWAY_TEMPERATURE = 17.0
+
+
+# Fensterpause: Statistik, Gas-Schätzung, Erinnerung, Sperrzeit
+CONF_ROOM_FLOOR_AREA = "floor_area_m2"
+CONF_WINDOW_LOCK_ENABLED = "window_lock_enabled"
+CONF_WINDOW_LOCK_START = "window_lock_start"
+CONF_WINDOW_LOCK_END = "window_lock_end"
+CONF_WINDOW_REMINDER_ENABLED = "window_reminder_enabled"
+CONF_WINDOW_REMINDER_MINUTES = "window_reminder_minutes"
+CONF_WINDOW_REMINDER_SERVICES = "window_reminder_services"
+CONF_WINDOW_REMINDER_TITLE = "window_reminder_title"
+CONF_WINDOW_REMINDER_TEXT = "window_reminder_text"
+CONF_GAS_KWH_PER_M3 = "gas_kwh_per_m3"
+CONF_HEAT_LOAD_W_M2 = "heat_load_w_m2"
+CONF_DESIGN_OUTDOOR_TEMP = "design_outdoor_temp"
+CONF_FALLBACK_POWER_KW = "window_fallback_power_kw"
+
+DEFAULT_WINDOW_LOCK_ENABLED = False
+DEFAULT_WINDOW_LOCK_START = "22:00"
+DEFAULT_WINDOW_LOCK_END = "06:00"
+DEFAULT_WINDOW_REMINDER_ENABLED = False
+DEFAULT_WINDOW_REMINDER_MINUTES = 15
+DEFAULT_WINDOW_REMINDER_TITLE = "Fenster offen"
+DEFAULT_WINDOW_REMINDER_TEXT = "{fenster} in {raum} ist seit {minuten} Minuten offen."
+DEFAULT_GAS_KWH_PER_M3 = 10.0
+DEFAULT_HEAT_LOAD_W_M2 = 60.0
+DEFAULT_DESIGN_OUTDOOR_TEMP = -12.0
+DEFAULT_FALLBACK_POWER_KW = 1.0

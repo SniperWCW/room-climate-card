@@ -367,6 +367,43 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._climate_entity_cache[room_id] = candidates
         return candidates
 
+    def _heating_control(self, climate_entity: str | None) -> dict[str, Any] | None:
+        """Heizungssteuerung des Raums, soweit sie dessen Thermostat regelt.
+
+        Liefert die Entitäten der Steuerung, damit die Karte Zustand und Sollwert
+        live aus Home Assistant lesen kann, und den Raum-Status als Rückfall.
+        """
+        # Lazy import: the heating package needs Home Assistant components that
+        # the notification tests do not stub.
+        from .heating.const import DATA_CONTROLLER
+        from .heating.state import get_heating_data
+
+        data = get_heating_data(self.hass)
+        if data is None or not climate_entity:
+            return None
+        controller = data[DATA_CONTROLLER]
+        heating_room = controller.room_id_for_thermostat(climate_entity)
+        if heating_room is None:
+            return None
+
+        registry = er.async_get(self.hass)
+        prefix = data["scope"].entry_id
+        climate_id = registry.async_get_entity_id(
+            "climate", DOMAIN, f"{prefix}_room_{heating_room}_climate"
+        )
+        status_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{prefix}_room_{heating_room}_status"
+        )
+        panel = controller.get_panel_room_status().get(heating_room, {})
+        return {
+            "room_id": heating_room,
+            "climate_entity": climate_id,
+            "status_entity": status_id,
+            "state": panel.get("state"),
+            "target": panel.get("target"),
+            "away_active": bool(panel.get("away_active")),
+        }
+
     def _smartdome_window_pause(self, climate_entity: str | None) -> bool:
         """True while Smartdome Heat Control pauses this thermostat for an open window.
 
@@ -504,7 +541,11 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         climate_entity = self._resolve_climate_entity(room)
         climate_state = self.hass.states.get(climate_entity) if climate_entity else None
         metrics["climate_entity"] = climate_entity
-        metrics["smartdome_window_pause"] = self._smartdome_window_pause(climate_entity)
+        metrics["heating_control"] = self._heating_control(climate_entity)
+        metrics["smartdome_window_pause"] = (
+            bool(metrics["heating_control"] and metrics["heating_control"]["state"] == "window_pause")
+            or self._smartdome_window_pause(climate_entity)
+        )
         metrics["climate"] = (
             {
                 "state": climate_state.state,

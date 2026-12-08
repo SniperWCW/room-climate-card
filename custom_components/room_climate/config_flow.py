@@ -17,6 +17,7 @@ from .const import (
     CONF_CO2,
     CONF_PRESENCE,
     CONF_COVER,
+    CONF_HEATING_ENABLED,
     CONF_WALL_QUALITY,
     DEFAULT_WALL_QUALITY,
     OPTIONAL_ROOM_ENTITY_KEYS,
@@ -431,6 +432,7 @@ def _global_schema(hass, defaults: dict[str, Any] | None = None) -> vol.Schema:
             quiet_start: selector.TimeSelector(),
             quiet_end: selector.TimeSelector(),
             vol.Required(CONF_NOTIFICATION_TAGS, default=defaults.get(CONF_NOTIFICATION_TAGS, False)): selector.BooleanSelector(),
+            vol.Required(CONF_HEATING_ENABLED, default=defaults.get(CONF_HEATING_ENABLED, False)): selector.BooleanSelector(),
         }
     )
 
@@ -524,6 +526,7 @@ class RoomClimateConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 CONF_QUIET_END: user_input.get(CONF_QUIET_END, ""),
                 CONF_NOTIFICATION_TAGS: user_input.get(CONF_NOTIFICATION_TAGS, False),
                 CONF_WALL_QUALITY: user_input.get(CONF_WALL_QUALITY, DEFAULT_WALL_QUALITY),
+                CONF_HEATING_ENABLED: user_input.get(CONF_HEATING_ENABLED, False),
                 CONF_ROOMS: [],
             }
             await self.async_set_unique_id(DOMAIN)
@@ -593,6 +596,7 @@ class RoomClimateOptionsFlow(config_entries.OptionsFlow):
                     CONF_QUIET_END: user_input.get(CONF_QUIET_END, ""),
                     CONF_NOTIFICATION_TAGS: user_input.get(CONF_NOTIFICATION_TAGS, False),
                     CONF_WALL_QUALITY: user_input.get(CONF_WALL_QUALITY, DEFAULT_WALL_QUALITY),
+                    CONF_HEATING_ENABLED: user_input.get(CONF_HEATING_ENABLED, False),
                 }
             )
         return self.async_show_form(step_id="global", data_schema=_global_schema(self.hass, self.config))

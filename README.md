@@ -21,6 +21,7 @@ Features:
 - optional `sun.sun` and window orientation handling
 - mould risk estimate: relative humidity at the coldest exterior wall (DIN 4108-2 temperature factor, configurable wall insulation); reported once it has lasted 60 minutes, so a shower does not raise an alarm
 - optional thermostat per room (auto-detected from the room's area): heating-season detection and hints to turn the heating down while a window is open or the room is too warm
+- optional heating control with schedules, window pause and outdoor cut-off (see below)
 - binary sensors for:
   - ventilate now
   - close window
@@ -81,9 +82,23 @@ For each configured room, the integration creates:
 - `binary_sensor.<room>_close_window`
 - `binary_sensor.<room>_close_cover`
 
-## Smartdome Heat Control
+## Heating control (formerly Smartdome Heat Control)
 
-If [Smartdome Heat Control](https://github.com/SniperWCW/smartdome_heat_control) (3.7.0 or newer) controls the room's thermostat, no configuration is needed: while Smartdome pauses the thermostat for an open window, the "reduce heating" hint is suppressed and the room attribute `heating_handled_by` is `smartdome`. Smartdome's room status sensors list their thermostats, Room Climate matches them against the room's thermostat.
+Room Climate includes the multi-room heating controller of the Smartdome Heat Control fork: day/night and weekly schedules per room, window pause with gas-saving statistics, outdoor cut-off, away and vacation modes, optional main thermostat and heating circuits. It is **off by default**; switch it on under *Settings > Devices & services > Room Climate > Configure > Global settings > Heating control*.
+
+- Configuration (rooms, schedules, thermostats) lives in the **Smartdome Heat** side panel. The panel keeps its URL `/smartdome_control`.
+- Per room the integration creates a climate entity, a status sensor, window-pause sensors, and switches and a select for enabling, climate use, away mode and heating mode. Global entities: heating on/off, vacation temperature, heating mode.
+- The room card shows the heating status and setpoint of each room live and lets you change the setpoint with +/-. Rooms are matched by the thermostat entity, so no extra configuration is needed. The "reduce heating" hint is suppressed while the heating control pauses the thermostat for an open window.
+- Heating settings are stored separately (`.storage/room_climate.heating`). Changing them in the panel never reloads the ventilation advice.
+- Services: `room_climate.heating_update_config`, `heating_add_room`, `heating_remove_room`, `heating_reload` (detect rooms from areas).
+
+### Switching from Smartdome Heat Control
+
+1. Make a Home Assistant backup.
+2. Install this version of Room Climate and **remove the `smartdome_heat_control` folder** from `custom_components`. Both must not run at the same time; while Smartdome is still installed, Room Climate keeps the heating control off and shows a notification.
+3. Restart Home Assistant.
+
+On that start Room Climate takes over the Smartdome configuration and moves its entities to Room Climate. Entity IDs, history and dashboard references stay the same, the window-pause history is kept, and the old Smartdome entry is removed afterwards. There is nothing to set up again. Going back requires restoring the backup, because the entities now belong to Room Climate.
 
 ## Notes
 

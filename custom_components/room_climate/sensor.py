@@ -8,6 +8,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DAY_TYPES, DOMAIN, HOUSE_VENTILATION_MODES, LEVEL_CLASSES
 from .coordinator import RoomClimateConfigEntry, RoomClimateCoordinator
+from .heating.sensors import async_setup_heating_sensors
 
 
 async def async_setup_entry(
@@ -27,6 +28,7 @@ async def async_setup_entry(
         entities.append(RoomClimateScoreSensor(coordinator, entry, room_id))
         entities.append(RoomClimateRecommendationSensor(coordinator, entry, room_id))
     async_add_entities(entities)
+    await async_setup_heating_sensors(hass, async_add_entities)
 
 
 def _house_device_info(entry: RoomClimateConfigEntry) -> dict:
