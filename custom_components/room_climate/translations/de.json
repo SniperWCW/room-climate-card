@@ -100,6 +100,7 @@
           "presence": "Anwesenheitssensor"
         },
         "data_description": {
+          "humidity": "Optional. Ohne Sensor wird nur die Temperatur ausgewertet; Luftfeuchte, Schimmelrisiko und Lüftungsempfehlung entfallen.",
           "inside_absolute_humidity": "Optional. Ohne Sensor wird der Wert aus Temperatur und Luftfeuchtigkeit berechnet.",
           "humidex_value": "Optional. Ohne Sensor wird der Wert aus Temperatur und Luftfeuchtigkeit berechnet; ein Sensor ersetzt die Berechnung.",
           "scharlau": "Optional. Ohne Sensor wird der Wert aus Temperatur und Luftfeuchtigkeit berechnet; ein Sensor ersetzt die Berechnung.",
@@ -139,6 +140,7 @@
           "presence": "Anwesenheitssensor"
         },
         "data_description": {
+          "humidity": "Optional. Ohne Sensor wird nur die Temperatur ausgewertet; Luftfeuchte, Schimmelrisiko und Lüftungsempfehlung entfallen.",
           "inside_absolute_humidity": "Optional. Ohne Sensor wird der Wert aus Temperatur und Luftfeuchtigkeit berechnet.",
           "humidex_value": "Optional. Ohne Sensor wird der Wert aus Temperatur und Luftfeuchtigkeit berechnet; ein Sensor ersetzt die Berechnung.",
           "scharlau": "Optional. Ohne Sensor wird der Wert aus Temperatur und Luftfeuchtigkeit berechnet; ein Sensor ersetzt die Berechnung.",

@@ -91,6 +91,7 @@ NOTIFICATION_MOLD_RISK = "mold_risk"
 
 # Optional room entities; an explicit "" means "none" and disables auto-detection.
 OPTIONAL_ROOM_ENTITY_KEYS = (
+    "humidity",
     "inside_absolute_humidity",
     "window",
     "cover",

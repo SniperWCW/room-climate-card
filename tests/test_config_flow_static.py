@@ -48,3 +48,9 @@ def test_presence_fields_accept_plain_sensors():
     source = (Path(__file__).parents[1] / "custom_components" / "room_climate" / "config_flow.py").read_text()
     assert '"sensor"' in source.split("PRESENCE_DOMAINS = ")[1].split("\n")[0]
     assert source.count("PRESENCE_DOMAINS") >= 3
+
+
+def test_humidity_sensor_is_optional():
+    source = (Path(__file__).parents[1] / "custom_components" / "room_climate" / "config_flow.py").read_text(encoding="utf-8")
+    assert "vol.Required(CONF_HUMIDITY" not in source
+    assert "_optional_entity_field(CONF_HUMIDITY" in source

@@ -459,6 +459,7 @@ def _room_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
         selector.SelectOptionDict(value=value, label=value or "Keine Angabe") for value in WINDOW_ORIENTATION_OPTIONS
     ]
     inside_abs_field = _optional_entity_field(CONF_INSIDE_ABSOLUTE_HUMIDITY, defaults, "sensor")
+    humidity_field = _optional_entity_field(CONF_HUMIDITY, defaults, "sensor")
     window_field = _optional_entity_field(CONF_WINDOW, defaults, "binary_sensor")
     cover_field = _optional_entity_field(CONF_COVER, defaults, "cover")
     climate_field = _optional_entity_field(CONF_CLIMATE, defaults, "climate")
@@ -481,9 +482,7 @@ def _room_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             vol.Required(CONF_TEMPERATURE, description={"suggested_value": defaults.get(CONF_TEMPERATURE) or None}): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor")
             ),
-            vol.Required(CONF_HUMIDITY, description={"suggested_value": defaults.get(CONF_HUMIDITY) or None}): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="sensor")
-            ),
+            humidity_field[0]: humidity_field[1],
             inside_abs_field[0]: inside_abs_field[1],
             window_field[0]: window_field[1],
             cover_field[0]: cover_field[1],

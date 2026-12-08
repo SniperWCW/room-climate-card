@@ -505,3 +505,39 @@ def test_cold_weather_makes_a_formerly_fine_humidity_worth_drying():
     assert cold.attributes["humidity_target_season"] == "winter"
     assert cold.attributes["comfort_humidity_base_max"] == 55
     assert cold.ventilate_now is True and mild.ventilate_now is False
+
+
+# --- Optional humidity sensor ------------------------------------------------
+
+def _no_humidity_metrics(temperature: float, **extra) -> dict:
+    return {
+        "temperature": temperature,
+        "humidity": None,
+        "inside_absolute_humidity": None,
+        "window": "off",
+        "inputs_available": True,
+        "data_quality": "good",
+        **extra,
+    }
+
+
+def test_room_without_humidity_sensor_is_still_evaluated():
+    room = {"id": "keller", "name": "Keller", "room_type": "basement"}
+    result = _evaluate(_no_humidity_metrics(19.9), _weather(4.0, 80.0), room)
+    assert result.attributes["inputs_available"] is True
+    assert result.attributes["data_quality"] == "good"
+    assert result.attributes["mold_risk"] is None
+    assert result.score is not None
+    assert result.ventilate_now is False
+
+
+def test_missing_humidity_only_blocks_when_a_sensor_is_configured():
+    weather = _weather(4.0, 80.0)
+    # Metrics without explicit flags: the default depends on the configuration.
+    bare = {"temperature": 21.0, "humidity": None, "window": "off"}
+    without_sensor = _evaluate(dict(bare), weather, {"id": "wc", "name": "WC", "room_type": "default"})
+    assert without_sensor.attributes["inputs_available"] is True
+    with_sensor = _evaluate(
+        dict(bare), weather, {"id": "wc", "name": "WC", "room_type": "default", "humidity": "sensor.wc_feuchte"}
+    )
+    assert with_sensor.attributes["inputs_available"] is False

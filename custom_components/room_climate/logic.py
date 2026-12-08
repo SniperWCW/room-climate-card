@@ -893,7 +893,10 @@ def evaluate_room(
     orientation_label = ORIENTATION_LABEL.get(str(room.get(CONF_WINDOW_ORIENTATION, "")).upper())
 
     inputs_available = bool(
-        metrics.get("inputs_available", inside_temp is not None and inside_rel is not None)
+        metrics.get(
+            "inputs_available",
+            inside_temp is not None and (inside_rel is not None or not room.get(CONF_HUMIDITY)),
+        )
     )
     data_quality = str(
         metrics.get(

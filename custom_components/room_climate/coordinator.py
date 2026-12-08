@@ -529,7 +529,10 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         metrics["presence"] = self._get_state(room.get("presence"))
         metrics["home_presence"] = self._home_present()
         primary_input_ages: dict[str, float | None] = {}
-        for key in ("temperature", "humidity"):
+        # The humidity sensor is optional: without one, only the temperature
+        # counts as a required input.
+        required_inputs = ("temperature", "humidity") if room.get("humidity") else ("temperature",)
+        for key in required_inputs:
             entity_id = room.get(key)
             state = self.hass.states.get(entity_id) if entity_id else None
             if state:
@@ -540,7 +543,7 @@ class RoomClimateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 )
             else:
                 primary_input_ages[key] = None
-        missing_inputs = [key for key in ("temperature", "humidity") if metrics.get(key) is None]
+        missing_inputs = [key for key in required_inputs if metrics.get(key) is None]
         stale_inputs = [
             key
             for key, age in primary_input_ages.items()

@@ -100,6 +100,7 @@
           "presence": "Presence sensor"
         },
         "data_description": {
+          "humidity": "Optional. Without a sensor, only the temperature is evaluated; humidity, mould risk and ventilation advice are not available.",
           "inside_absolute_humidity": "Optional. Without a sensor, it is calculated from temperature and humidity.",
           "humidex_value": "Optional. Calculated from temperature and humidity when empty; a sensor overrides the calculation.",
           "scharlau": "Optional. Calculated from temperature and humidity when empty; a sensor overrides the calculation.",
@@ -139,6 +140,7 @@
           "presence": "Presence sensor"
         },
         "data_description": {
+          "humidity": "Optional. Without a sensor, only the temperature is evaluated; humidity, mould risk and ventilation advice are not available.",
           "inside_absolute_humidity": "Optional. Without a sensor, it is calculated from temperature and humidity.",
           "humidex_value": "Optional. Calculated from temperature and humidity when empty; a sensor overrides the calculation.",
           "scharlau": "Optional. Calculated from temperature and humidity when empty; a sensor overrides the calculation.",

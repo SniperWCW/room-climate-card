@@ -96,6 +96,8 @@ Room Climate includes the multi-room heating controller of the Smartdome Heat Co
 
 Rooms of the heating control are matched by name (umlauts and spelling do not matter: Büro, Buero and buro are the same room) to the rooms in the Room Climate configuration. For matched rooms the **temperature sensor**, the **window contacts** and the **radiator valve** are maintained once, in *Configure*. The heating panel only shows where each value comes from; those fields are read-only there. Window contacts that only the heating knows are kept in addition. If a field is empty in the configuration, the value stored in the heating panel keeps being used. Rooms without a match (for example a basement that has no ventilation advice) are still configured completely in the panel. A heating entity of Room Climate itself is never accepted as a radiator valve.
 
+The **humidity sensor** of a room is optional. Without one, only the temperature is evaluated: the room shows no humidity or mould values and gives no humidity-based ventilation advice, but heating, windows and the temperature score keep working.
+
 ### Switching from Smartdome Heat Control
 
 1. Make a Home Assistant backup.
